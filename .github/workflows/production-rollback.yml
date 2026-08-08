@@ -19,7 +19,7 @@ env:
 jobs:
   rollback:
     name: Rollback
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64]
     outputs:
       version: ${{ steps.determine-release.outputs.version }}
       rollback-status: ${{ steps.rollback.outcome }}
@@ -224,7 +224,7 @@ jobs:
 
   notify:
     name: Slack Notification
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64]
     needs: rollback
     if: always()
     steps:

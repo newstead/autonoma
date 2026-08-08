@@ -12,7 +12,7 @@ concurrency:
 jobs:
   validate-pr-title:
     name: Validate Pull Request title
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: github.event.pull_request.draft == false
     steps:
       - name: Conventional Commit Validation
@@ -24,7 +24,7 @@ jobs:
   changes:
     name: Detect changes
     if: github.event.pull_request.draft == false
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64]
     outputs:
       db: ${{ steps.filter.outputs.db }}
     steps:
@@ -41,7 +41,7 @@ jobs:
 
   check-migrations:
     name: Check Prisma Migrations
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64]
     needs: changes
     if: needs.changes.outputs.db == 'true'
     services:
@@ -66,10 +66,9 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -96,7 +95,7 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64, docker]
     if: github.event.pull_request.draft == false
     steps:
       - name: Checkout
@@ -106,10 +105,9 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -118,20 +116,13 @@ jobs:
       # cache entry); the sha suffix makes each commit save a fresh immutable
       # entry, and the prefix restore-keys pulls the newest prior one so a PR's
       # later commits only recompute the packages that actually changed.
-      - name: Turbo cache
-        uses: useblacksmith/cache@v5
-        with:
-          path: .turbo
-          key: turbo-${{ github.job }}-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ github.job }}-
 
       - name: Lint
         run: pnpm turbo run lint --continue
 
   test:
     name: Test
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64, docker]
     if: github.event.pull_request.draft == false
     steps:
       - name: Checkout
@@ -143,10 +134,9 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -154,13 +144,6 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @autonoma/engine-web exec playwright install --with-deps chromium
 
-      - name: Turbo cache
-        uses: useblacksmith/cache@v5
-        with:
-          path: .turbo
-          key: turbo-${{ github.job }}-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ github.job }}-
 
       - name: Test
         # No API keys here on purpose: `pnpm test` runs only deterministic, key-free unit tests. The
@@ -175,7 +158,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64, docker]
     if: github.event.pull_request.draft == false
     steps:
       - name: Checkout
@@ -185,28 +168,20 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Turbo cache
-        uses: useblacksmith/cache@v5
-        with:
-          path: .turbo
-          key: turbo-${{ github.job }}-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ github.job }}-
 
       - name: Build
         run: pnpm turbo run build --filter "./apps/*" --filter "./apps/jobs/*" --filter "./apps/workers/*"
 
   typecheck:
     name: Typecheck
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: [self-hosted, linux, x64, docker]
     if: github.event.pull_request.draft == false
     steps:
       - name: Checkout
@@ -216,21 +191,13 @@ jobs:
         uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: useblacksmith/setup-node@v5
+        uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Turbo cache
-        uses: useblacksmith/cache@v5
-        with:
-          path: .turbo
-          key: turbo-${{ github.job }}-${{ github.sha }}
-          restore-keys: |
-            turbo-${{ github.job }}-
 
       - name: Typecheck
         run: pnpm turbo run typecheck --continue
