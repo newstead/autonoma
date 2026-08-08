@@ -11,11 +11,12 @@ permissions:
 
 concurrency:
   group: release-please
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   release-please:
     runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 10
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
