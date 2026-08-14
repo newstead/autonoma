@@ -1,0 +1,27 @@
+name: CI Runner Policy
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+
+jobs:
+  forbid-github-hosted-runners:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reject paid runner labels
+        run: |
+          forbidden='ubuntu-latest|ubuntu-24\.04|macos-latest|macos-15|windows-latest|blacksmith-[A-Za-z0-9_-]+'
+          if grep -RInE "runs-on:.*(${forbidden})" .github/workflows; then
+            echo "::error::Use self-hosted runner labels only; GitHub-hosted/Blacksmith runners can consume paid CI minutes."
+            exit 1
+          fi
+          if grep -RInE "useblacksmith[/]" .github/workflows; then
+            echo "::error::Blacksmith actions are disabled for the self-hosted CI migration."
+            exit 1
+          fi

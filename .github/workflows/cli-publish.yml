@@ -19,7 +19,7 @@ jobs:
     name: Publish to npm
     # Guard: only the CLI component's releases. Root releases are tagged v*.
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'cli-v')
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     permissions:
       contents: read
     steps:
@@ -41,7 +41,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: pnpm
           registry-url: https://registry.npmjs.org
 
       - run: pnpm install --frozen-lockfile
